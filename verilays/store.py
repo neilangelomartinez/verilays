@@ -27,7 +27,6 @@ CREATE TABLE IF NOT EXISTS verilays_actions (
     span_id text,
     action_type text NOT NULL,
     system text NOT NULL,
-    entity_key text,
     params jsonb NOT NULL,
     result jsonb,
     error text,
@@ -37,7 +36,6 @@ CREATE TABLE IF NOT EXISTS verilays_actions (
     checker_version text,
     duplicate_of uuid,
     attempts int NOT NULL DEFAULT 0,
-    next_check_at timestamptz,
     deadline_at timestamptz NOT NULL,
     notified boolean NOT NULL DEFAULT false,
     cloud_sent boolean NOT NULL DEFAULT false,
@@ -108,8 +106,8 @@ def insert_action(dsn, action_type, system, params, result, deadline=datetime.ti
     with connect(dsn, connect_timeout=5, row_factory=dict_row) as conn:
         return conn.execute(
             """INSERT INTO verilays_actions
-               (action_type, system, params, result, status, next_check_at, deadline_at, error, "check", run_id, span_id)
-               VALUES (%s, %s, %s, %s, %s, now(), now() + %s, %s, %s, %s, %s) RETURNING *""",
+               (action_type, system, params, result, status, deadline_at, error, "check", run_id, span_id)
+               VALUES (%s, %s, %s, %s, %s, now() + %s, %s, %s, %s, %s) RETURNING *""",
             (action_type, system, _jsonb(params), _jsonb(result), status, deadline, error,
              _jsonb(check) if check else None, run_id, span_id),
         ).fetchone()

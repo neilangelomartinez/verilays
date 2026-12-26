@@ -24,12 +24,28 @@ def test_init_creates_table_with_every_spec_column_and_is_idempotent(db):
         )
     }
     assert set(columns) == {
-        "action_id", "run_id", "span_id", "action_type", "system", "entity_key", "params", "result",
-        "error", "status", "evidence", "check", "checker_version", "duplicate_of", "attempts", "next_check_at",
+        "action_id", "run_id", "span_id", "action_type", "system", "params", "result",
+        "error", "status", "evidence", "check", "checker_version", "duplicate_of", "attempts",
         "deadline_at", "notified", "cloud_sent", "otel_exported", "created_at", "updated_at",
     }
     assert columns["run_id"] == columns["span_id"] == columns["duplicate_of"] == columns["check"] == "YES"
     assert columns["checker_version"] == "YES"  # rows with no verdict yet keep NULL
+
+
+def test_a_store_created_with_the_unused_columns_still_records(db):
+    # Stores made before entity_key/next_check_at were dropped from the schema keep
+    # the columns; init and recording must keep working and leave them unwritten.
+    db.execute("ALTER TABLE verilays_actions ADD COLUMN entity_key text")
+    db.execute("ALTER TABLE verilays_actions ADD COLUMN next_check_at timestamptz")
+    verilays.init(DSN)
+
+    @verilays.action(tool_name="ping", system="test", verify=never_checked)
+    def ping():
+        return None
+
+    ping()
+    row = db.execute("SELECT entity_key, next_check_at FROM verilays_actions").fetchone()
+    assert row == {"entity_key": None, "next_check_at": None}
 
 
 def test_wrapped_tool_returns_result_unchanged_and_records_one_pending_row(db):
