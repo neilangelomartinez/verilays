@@ -88,7 +88,6 @@ One table, `verilays_actions`, created by `verilays.init()` with `CREATE TABLE I
 | `run_id` | text null — Langfuse/OTel trace id later, no migration |
 | `action_type` | text |
 | `system` | text (label) |
-| `entity_key` | text null |
 | `params` | jsonb |
 | `result` | jsonb null |
 | `error` | text null |
@@ -96,7 +95,6 @@ One table, `verilays_actions`, created by `verilays.init()` with `CREATE TABLE I
 | `evidence` | jsonb null |
 | `duplicate_of` | uuid null |
 | `attempts` | int |
-| `next_check_at` | timestamptz null |
 | `deadline_at` | timestamptz |
 | `notified` | bool — a final failure was sent to `VERILAYS_WEBHOOK_URL` |
 | `cloud_sent` | bool — the current final verdict was sent to `VERILAYS_CLOUD_URL`; cleared if a sent `verified` turns `ambiguous`, so that verdict is sent too |
