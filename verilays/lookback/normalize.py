@@ -1,5 +1,6 @@
 """Light normalisation, so values that mean the same compare equal: " a " and "a", "Dana@X.com" and
-"dana@x.com", "4" and 4.0, "10:00" and "10:00:00", "TRUE" and true, and one instant written in two timezones.
+"dana@x.com", "4" and 4.0, "10:00" and "10:00:00", "TRUE" and true, "12/8/2026 11:00 AM" and
+"2026-12-08T11:00", and one instant written in two timezones.
 """
 import re
 from datetime import date, datetime, time, timedelta
@@ -17,13 +18,32 @@ WALL_CLOCK_BOTH_NAIVE = "compared as wall clock time"
 
 
 def parse_time(value):
-    """An ISO date-time ("2026-11-03T10:00:00Z", "2026-11-03 10:00") as a datetime, else None."""
+    """A date-time as a datetime, else None: ISO ("2026-11-03T10:00:00Z", "2026-11-03 10:00"), or US
+    month first ("11/3/2026 10:00 AM", "11/3/2026 14:00"), the way exports like ServiceTitan's write it.
+    """
     if isinstance(value, datetime):
         return value
-    if not isinstance(value, str) or not _DATETIME.match(value.strip()):
+    if not isinstance(value, str):
         return None
+    text = value.strip()
+    if _DATETIME.match(text):
+        try:
+            return datetime.fromisoformat(text)
+        except ValueError:
+            return None
+    us_formats = ("%m/%d/%Y %I:%M %p", "%m/%d/%Y %I:%M:%S %p", "%m/%d/%Y %H:%M", "%m/%d/%Y %H:%M:%S")
+    for us_format in us_formats:
+        try:
+            return datetime.strptime(text, us_format)
+        except ValueError:
+            pass
+    return None
+
+
+def _us_date(text):
+    """"11/3/2026" (month first) as the text "2026-11-03", the way a call sends a date; else None."""
     try:
-        return datetime.fromisoformat(value.strip())
+        return datetime.strptime(text, "%m/%d/%Y").date().isoformat()
     except ValueError:
         return None
 
@@ -69,7 +89,7 @@ def normalize(value):
             pass
     if _EMAIL.fullmatch(value):
         return value.lower()
-    return parse_time(value) or _time_of_day(value) or value
+    return parse_time(value) or _us_date(value) or _time_of_day(value) or value
 
 
 LEADING_ZERO_LOST = "compared as numbers: one side has a leading zero the other lost (a spreadsheet drops it)"
