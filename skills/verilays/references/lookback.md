@@ -46,9 +46,7 @@ For example: a booking agent whose `book_visit` tool inserts into `bookings`, an
 
 For each tool that changes something, find where it writes, and how a call finds its record:
 
-- **The records as a file** (a CSV, Excel or JSON export, or a Google Calendar `.ics`): run the command from step 6 with `--records <file>` and without `--setup`. It prints the tools found and a draft setup.
-
-  Look at the file's times. If they have no timezone, such as a ServiceTitan export's `12/8/2026 9:00 AM`, and the calls send UTC, such as `2026-12-08T15:00:00Z`, ask which timezone the records are in, then add `--timezone <zone>` to every run, such as `--timezone America/Chicago`. Without it, every booking shows as a mismatch.
+- **The records as a file** (a CSV, Excel or JSON export, or a Google Calendar `.ics`): first look at the file's times. If they have no timezone, such as a ServiceTitan export's `12/8/2026 9:00 AM`, and the calls send UTC, such as `2026-12-08T15:00:00Z`, ask which timezone the records are in, and add `--timezone <zone>` to every run from here on, such as `--timezone America/Chicago`. Without it, the times don't match, the draft leaves them out, and the check marks every booking a mismatch. Then run the command from step 6 with `--records <file>` and without `--setup`. It prints the tools found and a draft setup. Check the draft against the file's columns, and add what it missed, such as a `last_changed` column.
 - **The records read live:** read the agent's code for the table and the id, and write the setup yourself. The connection comes from `VERILAYS_POSTGRES` or `VERILAYS_MYSQL`, or from the agent's own variable with `url_env:`. If the variable isn't set, ask the person to put it in `.env`; never ask for the URL in chat.
 
   ```yaml
