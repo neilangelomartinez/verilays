@@ -5,6 +5,7 @@ from pathlib import Path
 from .csv_io import FileError, read_actions, read_records
 from .ics import read_ics_records
 from .langfuse import read_langfuse_actions
+from .normalize import parse_time
 from .retell import read_retell_actions
 from .vapi import read_vapi_actions
 
@@ -92,8 +93,20 @@ def load_actions(path, columns=None):
     return read_actions(text, **overrides)
 
 
-def load_records(path):
-    path = Path(path)
+def load_records(path, timezone=None):
+    """The records as row dicts. timezone (a tzinfo): what a time written without a zone is read in."""
+    rows = _read_records(Path(path))
+    if timezone is None:
+        return rows
+    for row in rows:
+        for column, value in row.items():
+            moment = parse_time(value)
+            if moment is not None and moment.tzinfo is None:
+                row[column] = moment.replace(tzinfo=timezone).isoformat()
+    return rows
+
+
+def _read_records(path):
     suffix = path.suffix.lower()
     if suffix in (".xlsx", ".xlsm"):
         from .excel_io import read_excel_records

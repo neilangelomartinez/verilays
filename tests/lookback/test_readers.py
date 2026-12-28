@@ -234,3 +234,23 @@ def test_calendar_text_is_unescaped_and_a_guest_name_may_hold_a_colon(tmp_path):
 
     assert event["title"] == "Cut, wash; blow-dry"
     assert event["attendee_emails"] == ["dana@example.com"]
+
+
+def test_record_times_without_a_zone_are_read_in_the_given_timezone(tmp_path):
+    # The agent sent UTC; ServiceTitan's export writes the shop's local time with no zone.
+    from zoneinfo import ZoneInfo
+
+    from verilays.lookback.types import Action
+
+    records_path = tmp_path / "jobs.csv"
+    records_path.write_text("job_id,start\n42,2026-12-08 11:00\n")
+    setups = read_setup("tools:\n  book_job:\n    lookup_field: {job_id: job_id}\n"
+                        "    fields_to_compare: {start: start_time}\n")
+    action = Action(call_id="c1", time="2026-12-04T10:00:00Z", agent="a", tool="book_job",
+                    arguments={"start_time": "2026-12-08T16:00:00Z"}, result={"job_id": 42})
+
+    [as_new_york] = run_lookback([action], load_records(records_path, timezone=ZoneInfo("America/New_York")), setups)
+    [as_written] = run_lookback([action], load_records(records_path), setups)
+
+    assert as_new_york.status == "verified"
+    assert as_written.status == "mismatch"

@@ -194,7 +194,9 @@ def skill(claude):
                    " Not needed when every tool's setup names a system to read live.")
 @click.option("--setup", "setup_path", type=click.Path(exists=True, dir_okay=False),
               help="YAML: how each tool's calls are checked. Without it, prints the tools found and a draft setup.")
-def lookback(actions_path, platform, since, until, records_path, setup_path):
+@click.option("--timezone", "timezone_name",
+              help="The timezone of --records times written without one, e.g. America/New_York.")
+def lookback(actions_path, platform, since, until, records_path, setup_path, timezone_name):
     """Check past calls against the records as they are now. Only reads; never calls the agent's tools."""
     import datetime
 
@@ -206,6 +208,14 @@ def lookback(actions_path, platform, since, until, records_path, setup_path):
         raise click.UsageError("give --actions FILE or --from retell|vapi|langfuse, one of them")
     if platform is None and (since or until):
         raise click.UsageError("--since and --until go with --from")
+    timezone = None
+    if timezone_name is not None:
+        from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
+        try:
+            timezone = ZoneInfo(timezone_name)
+        except (ZoneInfoNotFoundError, ValueError):
+            raise click.BadParameter(f"unknown timezone {timezone_name!r}, e.g. America/New_York",
+                                     param_hint="--timezone")
     setup_text = None
     if setup_path is not None:
         setup_text = Path(setup_path).read_text(encoding="utf-8")
@@ -220,14 +230,14 @@ def lookback(actions_path, platform, since, until, records_path, setup_path):
         if setup_text is None:
             if records_path is None:
                 raise click.UsageError("give --records FILE, or a --setup that reads the records live")
-            records = core.load_records(records_path)
+            records = core.load_records(records_path, timezone=timezone)
             click.echo(core.render_draft(actions, records))
             return
         setups = core.read_setup(setup_text)
         from_file = sorted(name for name, setup in setups.items() if setup.system is None)
         if from_file and records_path is None:
             raise click.UsageError(f"give --records FILE for {', '.join(from_file)}, or a system to read live")
-        records = core.load_records(records_path) if records_path is not None else []
+        records = core.load_records(records_path, timezone=timezone) if records_path is not None else []
     except (core.FileError, PullError) as e:
         raise click.ClickException(str(e))
 
