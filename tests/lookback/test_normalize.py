@@ -61,3 +61,12 @@ def test_one_phone_number_written_two_ways_is_equal():
     assert same("+1 555 123 4567", "15551234567")[0] is True
     assert same("+15551234567", "(555) 123-4568")[0] is False
     assert same("2026-12-08", "20261208")[0] is False  # a date isn't a phone number
+
+
+def test_a_us_date_from_an_export_equals_the_same_iso_date():
+    # ServiceTitan's CSV writes month first and a 12-hour clock; the agent sent ISO.
+    assert same("2026-12-08T11:00:00", "12/8/2026 11:00 AM")[0] is True
+    assert same("2026-12-08T23:30:00", "12/08/2026 11:30 pm")[0] is True
+    assert same("2026-12-08T14:05:00", "12/8/2026 14:05")[0] is True
+    assert same("2026-12-08", "12/8/2026")[0] is True
+    assert same("2026-08-12", "12/8/2026")[0] is False  # month first, never day first
