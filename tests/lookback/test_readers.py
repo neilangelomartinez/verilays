@@ -254,3 +254,20 @@ def test_record_times_without_a_zone_are_read_in_the_given_timezone(tmp_path):
 
     assert as_new_york.status == "verified"
     assert as_written.status == "mismatch"
+
+
+def test_the_servicetitan_example_catches_exactly_its_planted_mistakes():
+    from zoneinfo import ZoneInfo
+
+    kit = Path(__file__).parents[2] / "examples" / "lookback_servicetitan"
+    actions = load_actions(kit / "calls.json")
+    records = load_records(kit / "jobs.csv", timezone=ZoneInfo("America/Chicago"))
+    setups = read_setup((kit / "setup.yaml").read_text())
+
+    verdicts = run_lookback(actions, records, setups)
+
+    statuses = {v.action.call_id: v.status for v in verdicts if v.action.tool == "book_job"}
+    duplicates = {v.action.call_id: v.duplicate_of for v in verdicts if v.duplicate_of is not None}
+    assert statuses == {"tc_01b": "verified", "tc_02a": "mismatch", "tc_03b": "missing", "tc_04a": "ambiguous",
+                        "tc_05a": "mismatch", "tc_06a": "verified", "tc_06b": "verified", "tc_07b": "verified"}
+    assert duplicates == {"tc_06b": "tc_06a"}

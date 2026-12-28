@@ -1,0 +1,207 @@
+[
+  {
+    "call_id": "call_01",
+    "agent_id": "agent_coolbreeze_dispatch",
+    "call_status": "ended",
+    "start_timestamp": 1796652600000,
+    "transcript_with_tool_calls": [
+      {
+        "role": "agent",
+        "content": "Thanks for calling CoolBreeze Heating & Air, how can I help?"
+      },
+      {
+        "role": "tool_call_invocation",
+        "tool_call_id": "tc_01a",
+        "name": "check_availability",
+        "arguments": "{\"date\": \"2026-12-08\"}"
+      },
+      {
+        "role": "tool_call_result",
+        "tool_call_id": "tc_01a",
+        "content": "{\"slots\": [\"9:00 AM\", \"11:00 AM\", \"3:00 PM\"]}"
+      },
+      {
+        "role": "tool_call_invocation",
+        "tool_call_id": "tc_01b",
+        "name": "book_job",
+        "arguments": "{\"customer_name\": \"Maria Garcia\", \"phone\": \"+12145550101\", \"start_time\": \"2026-12-08T15:00:00Z\", \"job_type\": \"AC Repair\"}"
+      },
+      {
+        "role": "tool_call_result",
+        "tool_call_id": "tc_01b",
+        "content": "{\"status\": \"booked\", \"job_id\": 70001}"
+      }
+    ]
+  },
+  {
+    "call_id": "call_02",
+    "agent_id": "agent_coolbreeze_dispatch",
+    "call_status": "ended",
+    "start_timestamp": 1796656800000,
+    "transcript_with_tool_calls": [
+      {
+        "role": "agent",
+        "content": "Thanks for calling CoolBreeze Heating & Air, how can I help?"
+      },
+      {
+        "role": "tool_call_invocation",
+        "tool_call_id": "tc_02a",
+        "name": "book_job",
+        "arguments": "{\"customer_name\": \"James Carter\", \"phone\": \"+12145550102\", \"start_time\": \"2026-12-08T20:00:00Z\", \"job_type\": \"AC Repair\"}"
+      },
+      {
+        "role": "tool_call_result",
+        "tool_call_id": "tc_02a",
+        "content": "{\"status\": \"booked\", \"job_id\": 70002}"
+      }
+    ]
+  },
+  {
+    "call_id": "call_03",
+    "agent_id": "agent_coolbreeze_dispatch",
+    "call_status": "ended",
+    "start_timestamp": 1796659500000,
+    "transcript_with_tool_calls": [
+      {
+        "role": "agent",
+        "content": "Thanks for calling CoolBreeze Heating & Air, how can I help?"
+      },
+      {
+        "role": "tool_call_invocation",
+        "tool_call_id": "tc_03a",
+        "name": "check_availability",
+        "arguments": "{\"date\": \"2026-12-09\"}"
+      },
+      {
+        "role": "tool_call_result",
+        "tool_call_id": "tc_03a",
+        "content": "{\"slots\": [\"9:00 AM\", \"11:00 AM\", \"3:00 PM\"]}"
+      },
+      {
+        "role": "tool_call_invocation",
+        "tool_call_id": "tc_03b",
+        "name": "book_job",
+        "arguments": "{\"customer_name\": \"Priya Shah\", \"phone\": \"+12145550103\", \"start_time\": \"2026-12-09T17:00:00Z\", \"job_type\": \"Furnace Tune-Up\"}"
+      },
+      {
+        "role": "tool_call_result",
+        "tool_call_id": "tc_03b",
+        "content": "{\"status\": \"booked\", \"job_id\": 70003}"
+      }
+    ]
+  },
+  {
+    "call_id": "call_04",
+    "agent_id": "agent_coolbreeze_dispatch",
+    "call_status": "ended",
+    "start_timestamp": 1796668200000,
+    "transcript_with_tool_calls": [
+      {
+        "role": "agent",
+        "content": "Thanks for calling CoolBreeze Heating & Air, how can I help?"
+      },
+      {
+        "role": "tool_call_invocation",
+        "tool_call_id": "tc_04a",
+        "name": "book_job",
+        "arguments": "{\"customer_name\": \"Tom Nguyen\", \"phone\": \"+12145550104\", \"start_time\": \"2026-12-09T21:00:00Z\", \"job_type\": \"AC Repair\"}"
+      },
+      {
+        "role": "tool_call_result",
+        "tool_call_id": "tc_04a",
+        "content": "{\"status\": \"booked\", \"job_id\": 70004}"
+      }
+    ]
+  },
+  {
+    "call_id": "call_05",
+    "agent_id": "agent_coolbreeze_dispatch",
+    "call_status": "ended",
+    "start_timestamp": 1796741100000,
+    "transcript_with_tool_calls": [
+      {
+        "role": "agent",
+        "content": "Thanks for calling CoolBreeze Heating & Air, how can I help?"
+      },
+      {
+        "role": "tool_call_invocation",
+        "tool_call_id": "tc_05a",
+        "name": "book_job",
+        "arguments": "{\"customer_name\": \"Ana Lopez\", \"phone\": \"+12145550105\", \"start_time\": \"2026-12-10T15:00:00Z\", \"job_type\": \"Water Heater\"}"
+      },
+      {
+        "role": "tool_call_result",
+        "tool_call_id": "tc_05a",
+        "content": "{\"status\": \"booked\", \"job_id\": 70005}"
+      }
+    ]
+  },
+  {
+    "call_id": "call_06",
+    "agent_id": "agent_coolbreeze_dispatch",
+    "call_status": "ended",
+    "start_timestamp": 1796745600000,
+    "transcript_with_tool_calls": [
+      {
+        "role": "agent",
+        "content": "Thanks for calling CoolBreeze Heating & Air, how can I help?"
+      },
+      {
+        "role": "tool_call_invocation",
+        "tool_call_id": "tc_06a",
+        "name": "book_job",
+        "arguments": "{\"customer_name\": \"Kevin Brooks\", \"phone\": \"+12145550106\", \"start_time\": \"2026-12-10T19:00:00Z\", \"job_type\": \"AC Repair\"}"
+      },
+      {
+        "role": "tool_call_result",
+        "tool_call_id": "tc_06a",
+        "content": "{\"status\": \"booked\", \"job_id\": 70006}"
+      },
+      {
+        "role": "tool_call_invocation",
+        "tool_call_id": "tc_06b",
+        "name": "book_job",
+        "arguments": "{\"customer_name\": \"Kevin Brooks\", \"phone\": \"+12145550106\", \"start_time\": \"2026-12-10T19:00:00Z\", \"job_type\": \"AC Repair\"}"
+      },
+      {
+        "role": "tool_call_result",
+        "tool_call_id": "tc_06b",
+        "content": "{\"status\": \"booked\", \"job_id\": 70006}"
+      }
+    ]
+  },
+  {
+    "call_id": "call_07",
+    "agent_id": "agent_coolbreeze_dispatch",
+    "call_status": "ended",
+    "start_timestamp": 1796757300000,
+    "transcript_with_tool_calls": [
+      {
+        "role": "agent",
+        "content": "Thanks for calling CoolBreeze Heating & Air, how can I help?"
+      },
+      {
+        "role": "tool_call_invocation",
+        "tool_call_id": "tc_07a",
+        "name": "check_availability",
+        "arguments": "{\"date\": \"2026-12-11\"}"
+      },
+      {
+        "role": "tool_call_result",
+        "tool_call_id": "tc_07a",
+        "content": "{\"slots\": [\"9:00 AM\", \"11:00 AM\", \"3:00 PM\"]}"
+      },
+      {
+        "role": "tool_call_invocation",
+        "tool_call_id": "tc_07b",
+        "name": "book_job",
+        "arguments": "{\"customer_name\": \"Leo Martin\", \"phone\": \"+12145550107\", \"start_time\": \"2026-12-11T16:00:00Z\", \"job_type\": \"Furnace Tune-Up\"}"
+      },
+      {
+        "role": "tool_call_result",
+        "tool_call_id": "tc_07b",
+        "content": "{\"status\": \"booked\", \"job_id\": 70007}"
+      }
+    ]
+  }
+]
