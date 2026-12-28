@@ -54,6 +54,15 @@ def test_an_expected_true_on_a_real_boolean_record_is_not_a_false_mismatch():
     assert unpaid[0].status == "mismatch" and unpaid[0].diff[0].column == "paid"
 
 
+def test_one_phone_number_written_two_ways_is_equal():
+    # The agent sent E.164; ServiceTitan's export formats it for people.
+    assert same("+15551234567", "(555) 123-4567")[0] is True
+    assert same("555-123-4567", 5551234567)[0] is True
+    assert same("+1 555 123 4567", "15551234567")[0] is True
+    assert same("+15551234567", "(555) 123-4568")[0] is False
+    assert same("2026-12-08", "20261208")[0] is False  # a date isn't a phone number
+
+
 def test_a_us_date_from_an_export_equals_the_same_iso_date():
     # ServiceTitan's CSV writes month first and a 12-hour clock; the agent sent ISO.
     assert same("2026-12-08T11:00:00", "12/8/2026 11:00 AM")[0] is True

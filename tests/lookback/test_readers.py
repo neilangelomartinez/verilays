@@ -234,3 +234,40 @@ def test_calendar_text_is_unescaped_and_a_guest_name_may_hold_a_colon(tmp_path):
 
     assert event["title"] == "Cut, wash; blow-dry"
     assert event["attendee_emails"] == ["dana@example.com"]
+
+
+def test_record_times_without_a_zone_are_read_in_the_given_timezone(tmp_path):
+    # The agent sent UTC; ServiceTitan's export writes the shop's local time with no zone.
+    from zoneinfo import ZoneInfo
+
+    from verilays.lookback.types import Action
+
+    records_path = tmp_path / "jobs.csv"
+    records_path.write_text("job_id,start\n42,2026-12-08 11:00\n")
+    setups = read_setup("tools:\n  book_job:\n    lookup_field: {job_id: job_id}\n"
+                        "    fields_to_compare: {start: start_time}\n")
+    action = Action(call_id="c1", time="2026-12-04T10:00:00Z", agent="a", tool="book_job",
+                    arguments={"start_time": "2026-12-08T16:00:00Z"}, result={"job_id": 42})
+
+    [as_new_york] = run_lookback([action], load_records(records_path, timezone=ZoneInfo("America/New_York")), setups)
+    [as_written] = run_lookback([action], load_records(records_path), setups)
+
+    assert as_new_york.status == "verified"
+    assert as_written.status == "mismatch"
+
+
+def test_the_servicetitan_example_catches_exactly_its_planted_mistakes():
+    from zoneinfo import ZoneInfo
+
+    kit = Path(__file__).parents[2] / "examples" / "lookback_servicetitan"
+    actions = load_actions(kit / "calls.json")
+    records = load_records(kit / "jobs.csv", timezone=ZoneInfo("America/Chicago"))
+    setups = read_setup((kit / "setup.yaml").read_text())
+
+    verdicts = run_lookback(actions, records, setups)
+
+    statuses = {v.action.call_id: v.status for v in verdicts if v.action.tool == "book_job"}
+    duplicates = {v.action.call_id: v.duplicate_of for v in verdicts if v.duplicate_of is not None}
+    assert statuses == {"tc_01b": "verified", "tc_02a": "mismatch", "tc_03b": "missing", "tc_04a": "ambiguous",
+                        "tc_05a": "mismatch", "tc_06a": "verified", "tc_06b": "verified", "tc_07b": "verified"}
+    assert duplicates == {"tc_06b": "tc_06a"}

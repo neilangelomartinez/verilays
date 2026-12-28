@@ -1,6 +1,6 @@
 """Light normalisation, so values that mean the same compare equal: " a " and "a", "Dana@X.com" and
 "dana@x.com", "4" and 4.0, "10:00" and "10:00:00", "TRUE" and true, "12/8/2026 11:00 AM" and
-"2026-12-08T11:00", and one instant written in two timezones.
+"2026-12-08T11:00", "+15551234567" and "(555) 123-4567", and one instant written in two timezones.
 """
 import re
 from datetime import date, datetime, time, timedelta
@@ -101,6 +101,23 @@ def _lost_leading_zero(text, number):
             and text.lstrip("+-").isdigit() and Decimal(text) == number)
 
 
+def _phone_digits(value):
+    """"(555) 123-4567" → "5551234567": the digits of a 10 to 15 digit phone number, without a US +1; else None.
+
+    shortcut: dots aren't read as separators ("555.123.4567"), so an amount like "1234567.890" is never a phone.
+    """
+    if isinstance(value, int) and not isinstance(value, bool):
+        value = str(value)
+    if not isinstance(value, str) or not re.fullmatch(r"\+?[\d\s()-]+", value.strip()):
+        return None
+    digits = re.sub(r"\D", "", value)
+    if not 10 <= len(digits) <= 15:
+        return None
+    if len(digits) == 11 and digits.startswith("1"):
+        digits = digits[1:]
+    return digits
+
+
 def _comparable(a, b):
     """(a, b, note): instants when both carry a timezone; otherwise wall-clock forms plus a note."""
     if a.tzinfo is not None and b.tzinfo is not None:
@@ -132,6 +149,9 @@ def same(expected, got):
         return False, None
     if isinstance(got, (list, tuple)) and isinstance(expected, (list, tuple)):
         return sorted(map(str, map(normalize, expected))) == sorted(map(str, map(normalize, got))), None
+    expected_phone = _phone_digits(expected)
+    if expected_phone is not None and expected_phone == _phone_digits(got):
+        return True, None
     expected, got = normalize(expected), normalize(got)
     if _lost_leading_zero(expected, got) or _lost_leading_zero(got, expected):
         return True, LEADING_ZERO_LOST

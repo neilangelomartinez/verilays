@@ -1,0 +1,11 @@
+# How each of the agent's tools is checked against the ServiceTitan jobs export.
+tools:
+  book_job:
+    lookup_field: {"Job #": job_id}          # the job number Make.com sent back to Retell
+    fields_to_compare:                       # export column: the tool's argument
+      Start: start_time
+      Phone: phone
+    last_changed: Modified On                # so an office change after the call isn't blamed on the agent
+    status_column: Status
+    cancelled_value: Canceled
+# check_availability only reads, so it has no check: the report lists it once under "Not checked".
