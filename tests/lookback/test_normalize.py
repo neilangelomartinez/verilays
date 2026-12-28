@@ -52,3 +52,12 @@ def test_an_expected_true_on_a_real_boolean_record_is_not_a_false_mismatch():
 
     assert paid[0].status == "verified"
     assert unpaid[0].status == "mismatch" and unpaid[0].diff[0].column == "paid"
+
+
+def test_a_us_date_from_an_export_equals_the_same_iso_date():
+    # ServiceTitan's CSV writes month first and a 12-hour clock; the agent sent ISO.
+    assert same("2026-12-08T11:00:00", "12/8/2026 11:00 AM")[0] is True
+    assert same("2026-12-08T23:30:00", "12/08/2026 11:30 pm")[0] is True
+    assert same("2026-12-08T14:05:00", "12/8/2026 14:05")[0] is True
+    assert same("2026-12-08", "12/8/2026")[0] is True
+    assert same("2026-08-12", "12/8/2026")[0] is False  # month first, never day first
